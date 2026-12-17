@@ -111,11 +111,13 @@ section{padding:64px 0}
 .card p{margin:0;font-size:14.5px}.tip{font-size:13.5px;color:var(--soft);border-left:2px solid var(--bronze);padding-left:10px}
 .hrs{font-size:13px;font-weight:600;color:var(--tan)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;align-items:center}
-.addbtn{min-height:46px;min-width:120px;padding:0 18px;border-radius:999px;border:2px solid var(--bronze);background:transparent;color:var(--ink);font:700 14.5px Montserrat,sans-serif;cursor:pointer}
+.addbtn{width:100%;min-height:46px;min-width:120px;padding:0 18px;border-radius:999px;border:2px solid var(--bronze);background:transparent;color:var(--ink);font:700 14.5px Montserrat,sans-serif;cursor:pointer}
 .card.on .addbtn{background:var(--bronze);color:#16130f}
 .num{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:14px;background:var(--bronze);color:#16130f;font:700 13px Montserrat,sans-serif;padding:0 6px;margin-right:6px;vertical-align:2px}
 .sbtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#2f281f;color:var(--ink);font:600 13px Montserrat,sans-serif;text-decoration:none}
 .sbtn:hover{border-color:var(--tan)}.sbtn:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 #e9c77d00}25%,60%{box-shadow:0 0 0 4px #e9c77d}}.card.flash{animation:flash 1.6s ease 2}
+.maps2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.maps2 .sbtn{padding:0 8px}
 .also{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);padding-top:4px}
 .leg{display:grid;gap:6px}.lt{font-size:13px;color:var(--soft)}.apps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.apps .btn{padding:0 10px}
 .empty{color:var(--soft);padding:20px 0}
@@ -234,7 +236,7 @@ body.sheet-open{overflow:hidden}
 .list label:has(input:checked){background:#2e3a24}
 .done{display:none;margin-top:16px;padding:16px;border-radius:12px;background:var(--sageDeep);color:var(--ink);font-weight:600}
 .done.on{display:block}
-.reset{background:none;border:0;color:var(--tan);font:600 14px Montserrat,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.reset{background:transparent;border:1.5px solid var(--bronze);border-radius:999px;color:var(--ink);font:600 14px Montserrat,sans-serif;cursor:pointer;min-height:44px;padding:0 20px}.reset:hover{background:#3a3024}.reset:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
 @media(max-width:820px){.hunt .wrap{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
 </style>
 <section class="hunt" id="hunt"><div class="wrap">
@@ -322,14 +324,18 @@ const stops=[
  {id:'vanness',t:'hood',name:'Van Ness Way',area:'Durham · about 15 min south of Chico',ll:'39.64653,-121.79361',
   d:'Just outside Chico and like no other neighborhood around. The street curves around a park with a display right in the middle.',
   tip:'Tune to 99.5 FM for the music. Traffic backs up quickly, so plan ahead. It\'s worth the wait.'},
- {id:'amber',t:'hood',name:'Amber Grove',area:'North Chico',ll:'39.76291,-121.87641',x:[['Legacy Lane','39.76878,-121.88033']],
+ {id:'amber',t:'hood',name:'Amber Grove',area:'North Chico',ll:'39.76291,-121.87641',x:[['Legacy Lane','legacy']],
   d:'A great neighborhood to park and walk. Give yourself time to see all of it, including Denali Drive and Legacy Lane.',tip:'Bring a thermos. This one is best at a walking pace.'},
- {id:'sierramoon',t:'hood',name:'Sierra Moon',area:'North Chico',ll:'39.80096,-121.87815',x:[['Augusta Lane','39.79882,-121.89096']],
+ {id:'sierramoon',t:'hood',name:'Sierra Moon',area:'North Chico',ll:'39.80096,-121.87815',x:[['Augusta Lane','augusta']],
   d:'The whole Sierra Moon neighborhood makes a great drive, especially Spyglass Road and Caribbean Way.',tip:'Reach Augusta Lane from Spyglass by way of Kittyhawk Drive, or from Garner Lane.'},
+ {id:'legacy',t:'hood',name:'Legacy Lane',area:'Part of Amber Grove, north Chico',ll:'39.76878,-121.88033',d:'A street inside Amber Grove that\'s a real treat on its own.',x:[['Amber Grove','amber']]},
+ {id:'augusta',t:'hood',name:'Augusta Lane',area:'Part of Sierra Moon, north Chico',ll:'39.79882,-121.89096',d:'Part of the Sierra Moon drive. Reach it from Spyglass by way of Kittyhawk Drive, or come in from Garner Lane.',x:[['Sierra Moon','sierramoon']]},
+ {id:'ceanothus',t:'hood',name:'Ceanothus Avenue',area:'Part of Lucy Way & Whitewood',ll:'39.76546,-121.81997',d:'Swing by after you loop Lucy Way.',x:[['Lucy Way & Whitewood','lucy']]},
+ {id:'weaton',t:'hood',name:'West Eaton Road',area:'By Meadow Brook Ranch & Willoughby Glen',ll:'39.77027,-121.88393',d:'Part of the Meadow Brook Ranch and Willoughby Glen drive.',x:[['Meadow Brook Ranch','meadow']]},
  {id:'greenberry',t:'hood',name:'Greenberry',area:'North Chico',ll:'39.81462,-121.90494',d:'Includes Goldenrod Way and Morning Glory Place.'},
  {id:'nighthawk',t:'hood',name:'Nighthawk Way',area:'North Chico',ll:'39.79428,-121.88810'},
- {id:'lucy',t:'hood',name:'Lucy Way & Whitewood',area:'Chico',ll:'39.76680,-121.81815',x:[['Ceanothus Ave','39.76546,-121.81997']],d:'Loop all the way through Lucy Way, then swing by Ceanothus Avenue.'},
- {id:'meadow',t:'hood',name:'Meadow Brook Ranch & Willoughby Glen',area:'Off West Eaton Road',ll:'39.76983,-121.89293',x:[['West Eaton Rd','39.77027,-121.88393']],d:'The whole neighborhood is a treat to drive through this time of year.'},
+ {id:'lucy',t:'hood',name:'Lucy Way & Whitewood',area:'Chico',ll:'39.76680,-121.81815',x:[['Ceanothus Ave','ceanothus']],d:'Loop all the way through Lucy Way, then swing by Ceanothus Avenue.'},
+ {id:'meadow',t:'hood',name:'Meadow Brook Ranch & Willoughby Glen',area:'Off West Eaton Road',ll:'39.76983,-121.89293',x:[['West Eaton Rd','weaton']],d:'The whole neighborhood is a treat to drive through this time of year.'},
  {id:'moyer',t:'hood',name:'Moyer Way',area:'Chico',ll:'39.74153,-121.87524',d:'Drive the entire street.'},
  {id:'skymtn',t:'hood',name:'Skymountain',area:'Skymountain Cir & Wildflower Ct',ll:'39.73484,-121.80548'},
  {id:'newdawn',t:'hood',name:'New Dawn Circle',area:'Chico',ll:'39.72159,-121.79434'},
@@ -420,8 +426,8 @@ function card(s){
  return `<article class="card${on?' on':''}" data-id="${s.id}">
   <h3>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</h3>${s.area?`<div class="area">${esc(s.area)}</div>`:''}
   ${s.hrs?`<div class="hrs">Lit ${esc(s.hrs)}</div>`:''}${s.d?`<p>${esc(s.d)}</p>`:''}${s.tip?`<div class="tip">${esc(s.tip)}</div>`:''}
-  <div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button>
-  <a class="sbtn" href="${A(s.ll)}" target="_blank" rel="noopener">Apple Maps</a><a class="sbtn" href="${G(s.ll)}" target="_blank" rel="noopener">Google Maps</a></div>${(s.x||[]).length?`<div class="also">Also on this route: ${s.x.map(x=>`<a class="sbtn" href="${G(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div>`:''}</article>`}
+  <div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button></div>
+  <div class="maps2"><a class="sbtn" href="${A(s.ll)}" target="_blank" rel="noopener">Apple Maps</a><a class="sbtn" href="${G(s.ll)}" target="_blank" rel="noopener">Google Maps</a></div>${(s.x||[]).length?`<div class="also">${s.id in {legacy:1,augusta:1,ceanothus:1,weaton:1}?'Part of':'Also on this route'}: ${s.x.map(x=>`<button type="button" class="sbtn jump" data-go="${x[1]}">${esc(x[0])} →</button>`).join('')}</div>`:''}</article>`}
 function drawList(){
  const H=stops.filter(s=>s.t==='hood'&&match(s)),O=stops.filter(s=>s.t==='home'&&match(s));let out='';
  if(filter!=='home'&&H.length)out+=`<h3 class="grp">Neighborhoods<small>${H.length}</small></h3><div class="cards">${H.map(card).join('')}</div>`;
@@ -429,7 +435,12 @@ function drawList(){
  grid.innerHTML=out||'<p class="empty">No stops match that search.</p>';
 }
 function toggle(id){st.tour=st.tour.includes(id)?st.tour.filter(x=>x!==id):[...st.tour,id];if(st.from===id&&!st.tour.includes(id))st.from='here';save();render()}
-grid.addEventListener('click',e=>{const b=e.target.closest('.addbtn');if(b)toggle(b.closest('[data-id]').dataset.id)});
+grid.addEventListener('click',e=>{const b=e.target.closest('.addbtn');if(b){toggle(b.closest('[data-id]').dataset.id);return}
+ const j=e.target.closest('.jump');if(j)jumpTo(j.dataset.go)});
+function jumpTo(id){let c=grid.querySelector(`.card[data-id="${id}"]`);
+ if(!c){qEl.value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));drawList();c=grid.querySelector(`.card[data-id="${id}"]`)}
+ if(!c)return;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.querySelector('.addbtn').focus({preventScroll:true}),400)}
 qEl.addEventListener('input',drawList);
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawList()}));
 document.getElementById('qHoods').addEventListener('click',()=>{st.tour=[...new Set([...st.tour,...stops.filter(s=>s.t==='hood').map(s=>s.id)])];save();render()});
