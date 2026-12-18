@@ -215,6 +215,7 @@ section,.card{scroll-margin-top:64px}
 .solo h4{margin:0 0 10px;font:700 18px Fraunces,Georgia,serif}
 .solo .subs{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
 .kids .sub{flex-wrap:wrap;gap:6px}.kids .si{flex:1 1 100%}.kids .sa{width:100%}.kids .addbtn.sm{flex:1}
+.kidl{gap:4px}.kid{padding:7px 10px;border-radius:9px;background:var(--bg);font-size:14px;line-height:1.35;display:grid;gap:1px}.kid b{font-weight:800}.kid.on{background:var(--greenLt)}.kid .num{min-width:22px;height:22px;font-size:12px;margin-right:6px;vertical-align:1px}.kid .hrs{font-size:12px}
 </style>
 </head>
 <body>
@@ -483,11 +484,14 @@ function card(s,kids,g){
  return `<article class="card${on?' on':''}${openD.has(s.id)?' open':''}" data-id="${s.id}">
   <h3>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</h3>${s.area?`<div class="area">${esc(s.area)}</div>`:''}
   ${s.hrs?`<div class="hrs">Lit ${esc(s.hrs)}</div>`:''}${(s.d||s.tip)?`<div class="desc">${s.d?`<p>${esc(s.d)}</p>`:''}${s.tip?`<div class="tip">${esc(s.tip)}</div>`:''}</div>${(s.tip||(s.d||'').length>70)?`<button type="button" class="more" aria-expanded="${openD.has(s.id)}">${openD.has(s.id)?'Show less':'Read more'}</button>`:''}`:''}
-  ${kids&&kids.length?`<div class="kids"><div class="kt">Also in this neighborhood</div><ul class="subs">${kids.map(subRow).join('')}</ul></div>`:''}<div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button></div>
+  ${kids&&kids.length?`<div class="kids"><div class="kt">In this neighborhood</div><ul class="subs kidl">${kids.map(kidRow).join('')}</ul></div>`:''}<div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button></div>
   <div class="maps2"><a class="sbtn" href="${A(s.ll)}" target="_blank" rel="noopener">Apple Maps</a><a class="sbtn" href="${G(s.ll)}" target="_blank" rel="noopener">Google Maps</a></div>${!g&&(s.x||[]).length?`<div class="also">${s.id in {legacy:1,augusta:1,ceanothus:1,weaton:1}?'Part of':'Also on this route'}: ${s.x.map(x=>`<button type="button" class="sbtn jump" data-go="${x[1]}">${esc(x[0])} →</button>`).join('')}</div>`:''}</article>`}
 const PARENT={legacy:'amber',augusta:'sierramoon',ceanothus:'lucy',weaton:'meadow',h4788songbirddr:'songbird',h4681songbirddr:'songbird',h2410floralave:'eastfloral',h1193ravenshoeway:'eastfloral',h767westmontct:'bigchico',h1447creekhavenpl:'bigchico',h1170whitewoodway:'lucy',h120delaneydr:'calpark',h1270doglegdr:'calpark',h2168moyerway:'moyer',h13676sawgrassct:'sierramoon'};
 const AREAS=[['North Chico',['songbird','greenberry','sierramoon','nighthawk']],['North-central Chico',['amber','meadow','lucy','hancock','mariposa','eastfloral','glenshire','safeway']],['Downtown & west Chico',['plaza','pine8','enloe','moyer','bigchico']],['East & southeast Chico',['calpark','husa','forest','heritage','skymtn','newdawn']],['Durham',['vanness']]];
 const MAPU=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?A:G;
+function kidRow(s){const on=st.tour.includes(s.id),n=order.findIndex(o=>o.id===s.id)+1;
+ return `<li class="kid${on?' on':''}"><b>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</b>${s.hrs?` <span class="hrs">Lit ${esc(s.hrs)}</span>`:''}${s.d?`<span class="sd" title="${esc(s.d)}">${esc(s.d)}</span>`:''}</li>`}
+const KIDS={};for(const k in PARENT)(KIDS[PARENT[k]]=KIDS[PARENT[k]]||[]).push(k);
 function subRow(s){const on=st.tour.includes(s.id),n=order.findIndex(o=>o.id===s.id)+1;
  return `<li class="sub${on?' on':''}" data-id="${s.id}"><div class="si"><b>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</b>${s.hrs?`<span class="hrs">Lit ${esc(s.hrs)}</span>`:''}${s.d?`<span class="sd" title="${esc(s.d)}">${esc(s.d)}</span>`:''}</div><div class="sa"><button class="addbtn sm" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button><a class="sbtn" href="${MAPU(s.ll)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(s.name)}">Map</a></div></li>`}
 function areaOf(s){const [a,b]=s.ll.split(',').map(Number);let best=null,bd=1e9;
@@ -505,7 +509,7 @@ function drawList(){
   const n=H.length+H.reduce((t,h)=>t+(kids[h.id]||[]).length,0)+S.length;
   return `<div class="area-sec"><h3 class="grp">${esc(name)}<small>${n} stop${n>1?'s':''}</small></h3><div class="cards">${H.map(h=>card(h,kids[h.id],1)).join('')}</div>${S.length?`<div class="solo"><h4>Single homes in ${esc(name.replace(/^Durham$/,'and around Durham'))}</h4><ul class="subs">${S.map(subRow).join('')}</ul></div>`:''}</div>`}).join('');
 }
-function toggle(id){st.tour=st.tour.includes(id)?st.tour.filter(x=>x!==id):[...st.tour,id];if(st.from===id&&!st.tour.includes(id))st.from='here';save();render()}
+function toggle(id){const grp=[id,...(KIDS[id]||[])].filter(x=>byId[x]);st.tour=st.tour.includes(id)?st.tour.filter(x=>!grp.includes(x)):[...new Set([...st.tour,...grp])];if(st.from!=='here'&&!st.tour.includes(st.from))st.from='here';save();render()}
 grid.addEventListener('click',e=>{const m=e.target.closest('.more');if(m){const c=m.closest('[data-id]'),id=c.dataset.id,o=!openD.has(id);o?openD.add(id):openD.delete(id);c.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.textContent=o?'Show less':'Read more';return}
  const b=e.target.closest('.addbtn');if(b){toggle(b.closest('[data-id]').dataset.id);return}
  const j=e.target.closest('.jump');if(j)jumpTo(j.dataset.go)});
@@ -515,7 +519,7 @@ function jumpTo(id){let c=grid.querySelector(`[data-id="${id}"]`);
  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.querySelector('.addbtn').focus({preventScroll:true}),400)}
 qEl.addEventListener('input',drawList);
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawList()}));
-document.getElementById('qHoods').addEventListener('click',()=>{st.tour=[...new Set([...st.tour,...stops.filter(s=>s.t==='hood').map(s=>s.id)])];save();render()});
+document.getElementById('qHoods').addEventListener('click',()=>{st.tour=[...new Set([...st.tour,...stops.filter(s=>s.t==='hood'||PARENT[s.id]).map(s=>s.id)])];save();render()});
 document.getElementById('qAll').addEventListener('click',()=>{st.tour=stops.map(s=>s.id);save();render()});
 document.getElementById('qNone').addEventListener('click',()=>{st.tour=[];st.from='here';save();render()});
 
