@@ -216,6 +216,7 @@ section,.card{scroll-margin-top:64px}
 .solo .subs{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
 .kids .sub{flex-wrap:wrap;gap:6px}.kids .si{flex:1 1 100%}.kids .sa{width:100%}.kids .addbtn.sm{flex:1}
 .kidl{gap:4px}.kid{padding:7px 10px;border-radius:9px;background:var(--bg);font-size:14px;line-height:1.35;display:grid;gap:1px}.kid b{font-weight:800}.kid.on{background:var(--greenLt)}.kid .num{min-width:22px;height:22px;font-size:12px;margin-right:6px;vertical-align:1px}.kid .hrs{font-size:12px}
+@keyframes hl{0%,100%{box-shadow:0 0 0 0 #f2b63200}30%,70%{box-shadow:0 0 0 4px #f2b632}}.opts.hl{animation:hl 1.4s ease 1;border-radius:12px}
 </style>
 </head>
 <body>
@@ -668,7 +669,7 @@ function setSheet(open){sheet.classList.toggle('open',open);handle.setAttribute(
  document.body.classList.toggle('sheet-open',open&&innerWidth<900);if(open){hideTip();drawMap()}}
 handle.addEventListener('click',()=>setSheet(!sheet.classList.contains('open')));
 document.getElementById('chevBtn').addEventListener('click',()=>setSheet(!sheet.classList.contains('open')));
-document.getElementById('dirBtn').addEventListener('click',()=>{const links=[...document.querySelectorAll('#go .apps a')];if(!links.length){setSheet(true);return}const apple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);window.open(links[apple?0:1].href,'_blank','noopener');if(document.querySelectorAll('#go .leg').length>1)setSheet(true)});
+document.getElementById('dirBtn').addEventListener('click',()=>{setSheet(true);requestAnimationFrame(()=>{const body=document.getElementById('sheetBody'),o=document.querySelector('#plan .opts');if(!o)return;const t=o.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-(innerWidth<900?8:4);if(innerWidth<900)body.scrollTo({top:t,behavior:'smooth'});o.classList.remove('hl');void o.offsetWidth;o.classList.add('hl');setTimeout(()=>document.getElementById('to').focus({preventScroll:true}),350)})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))setSheet(false)});
 document.querySelectorAll('a[href="#plan"],[data-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setSheet(true)}));
 render();drawHunt();
