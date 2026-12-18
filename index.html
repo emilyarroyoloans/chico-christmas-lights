@@ -77,7 +77,7 @@ section{padding:72px 0}
 .hrs{font-size:13px;font-weight:800;color:var(--green)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;align-items:center}
 .addbtn{width:100%;min-height:46px;min-width:120px;padding:0 18px;border-radius:10px;border:2px solid var(--red);background:#fff;color:var(--red);font:800 14.5px "Nunito Sans",sans-serif;cursor:pointer}
-.card.on .addbtn{background:var(--green);border-color:var(--green);color:#fff}
+.card.on>.row .addbtn{background:var(--green);border-color:var(--green);color:#fff}
 .num{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--red);color:#fff;font:800 13px "Nunito Sans",sans-serif;padding:0 6px;margin-right:6px;vertical-align:2px}
 .sbtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 13px "Nunito Sans",sans-serif;text-decoration:none}
 .sbtn:hover{border-color:var(--ink)}.sbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -198,6 +198,23 @@ ol.tour{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
 .mb img{height:30px;width:auto;display:block}
 @media(max-width:560px){.minibar .wrap{height:48px;padding:0 14px}.mb{font-size:12.5px;gap:8px}.mb img{height:24px}}
 section,.card{scroll-margin-top:64px}
+.area-sec+.area-sec{margin-top:48px}
+.kids{order:1;margin-top:4px;border-top:1px dashed var(--line);padding-top:10px}
+.kt{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.subs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1.5px solid transparent;scroll-margin-top:64px}
+.sub.on{background:var(--greenLt);border-color:#b9dcc9}
+.sub.flash{animation:flash 1.6s ease 2}
+.si{display:grid;gap:1px;font-size:14px;line-height:1.35}.si b{font-weight:800}.si .num{min-width:22px;height:22px;font-size:12px;margin-right:6px;vertical-align:1px}
+.sd{font-size:12.5px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.si .hrs{font-size:12px}
+.sa{display:flex;gap:6px;flex:none}
+.addbtn.sm{width:auto;min-width:82px;min-height:40px;padding:0 12px;font-size:13px;border-radius:9px}
+.sub.on .addbtn.sm{background:var(--green);border-color:var(--green);color:#fff}
+.sa .sbtn{min-height:40px;padding:0 12px}
+.solo{margin-top:14px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.solo h4{margin:0 0 10px;font:700 18px Fraunces,Georgia,serif}
+.solo .subs{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.kids .sub{flex-wrap:wrap;gap:6px}.kids .si{flex:1 1 100%}.kids .sa{width:100%}.kids .addbtn.sm{flex:1}
 </style>
 </head>
 <body>
@@ -461,25 +478,39 @@ function plan(){
 let filter='all',order=[];const openD=new Set();
 const grid=document.getElementById('grid'),qEl=document.getElementById('q');
 const match=s=>{const t=qEl.value.trim().toLowerCase();return !t||(s.name+' '+s.area+' '+s.d).toLowerCase().includes(t)};
-function card(s){
+function card(s,kids,g){
  const on=st.tour.includes(s.id),n=order.findIndex(o=>o.id===s.id)+1;
  return `<article class="card${on?' on':''}${openD.has(s.id)?' open':''}" data-id="${s.id}">
   <h3>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</h3>${s.area?`<div class="area">${esc(s.area)}</div>`:''}
   ${s.hrs?`<div class="hrs">Lit ${esc(s.hrs)}</div>`:''}${(s.d||s.tip)?`<div class="desc">${s.d?`<p>${esc(s.d)}</p>`:''}${s.tip?`<div class="tip">${esc(s.tip)}</div>`:''}</div>${(s.tip||(s.d||'').length>70)?`<button type="button" class="more" aria-expanded="${openD.has(s.id)}">${openD.has(s.id)?'Show less':'Read more'}</button>`:''}`:''}
-  <div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button></div>
-  <div class="maps2"><a class="sbtn" href="${A(s.ll)}" target="_blank" rel="noopener">Apple Maps</a><a class="sbtn" href="${G(s.ll)}" target="_blank" rel="noopener">Google Maps</a></div>${(s.x||[]).length?`<div class="also">${s.id in {legacy:1,augusta:1,ceanothus:1,weaton:1}?'Part of':'Also on this route'}: ${s.x.map(x=>`<button type="button" class="sbtn jump" data-go="${x[1]}">${esc(x[0])} →</button>`).join('')}</div>`:''}</article>`}
+  ${kids&&kids.length?`<div class="kids"><div class="kt">Also in this neighborhood</div><ul class="subs">${kids.map(subRow).join('')}</ul></div>`:''}<div class="row"><button class="addbtn" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button></div>
+  <div class="maps2"><a class="sbtn" href="${A(s.ll)}" target="_blank" rel="noopener">Apple Maps</a><a class="sbtn" href="${G(s.ll)}" target="_blank" rel="noopener">Google Maps</a></div>${!g&&(s.x||[]).length?`<div class="also">${s.id in {legacy:1,augusta:1,ceanothus:1,weaton:1}?'Part of':'Also on this route'}: ${s.x.map(x=>`<button type="button" class="sbtn jump" data-go="${x[1]}">${esc(x[0])} →</button>`).join('')}</div>`:''}</article>`}
+const PARENT={legacy:'amber',augusta:'sierramoon',ceanothus:'lucy',weaton:'meadow',h4788songbirddr:'songbird',h4681songbirddr:'songbird',h2410floralave:'eastfloral',h1193ravenshoeway:'eastfloral',h767westmontct:'bigchico',h1447creekhavenpl:'bigchico',h1170whitewoodway:'lucy',h120delaneydr:'calpark',h1270doglegdr:'calpark',h2168moyerway:'moyer',h13676sawgrassct:'sierramoon'};
+const AREAS=[['North Chico',['songbird','greenberry','sierramoon','nighthawk']],['North-central Chico',['amber','meadow','lucy','hancock','mariposa','eastfloral','glenshire','safeway']],['Downtown & west Chico',['plaza','pine8','enloe','moyer','bigchico']],['East & southeast Chico',['calpark','husa','forest','heritage','skymtn','newdawn']],['Durham',['vanness']]];
+const MAPU=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?A:G;
+function subRow(s){const on=st.tour.includes(s.id),n=order.findIndex(o=>o.id===s.id)+1;
+ return `<li class="sub${on?' on':''}" data-id="${s.id}"><div class="si"><b>${on?`<span class="num">${n}</span>`:''}${esc(s.name)}</b>${s.hrs?`<span class="hrs">Lit ${esc(s.hrs)}</span>`:''}${s.d?`<span class="sd" title="${esc(s.d)}">${esc(s.d)}</span>`:''}</div><div class="sa"><button class="addbtn sm" type="button" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button><a class="sbtn" href="${MAPU(s.ll)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(s.name)}">Map</a></div></li>`}
+function areaOf(s){const [a,b]=s.ll.split(',').map(Number);let best=null,bd=1e9;
+ AREAS.forEach(([n,ids])=>ids.forEach(id=>{const h=byId[id];if(!h)return;const [c,d]=h.ll.split(',').map(Number);const k=(a-c)**2+((b-d)*.77)**2;if(k<bd){bd=k;best=n}}));return best}
 function drawList(){
- const H=stops.filter(s=>s.t==='hood'&&match(s)),O=stops.filter(s=>s.t==='home'&&match(s));let out='';
- if(filter!=='home'&&H.length)out+=`<h3 class="grp">Neighborhoods<small>${H.length}</small></h3><div class="cards">${H.map(card).join('')}</div>`;
- if(filter!=='hood'&&O.length)out+=`<h3 class="grp">Single homes<small>${O.length}</small></h3><div class="cards">${O.map(card).join('')}</div>`;
- grid.innerHTML=out||'<p class="empty">No stops match that search.</p>';
+ const q=qEl.value.trim();
+ if(q||filter!=='all'){
+  const H=stops.filter(s=>s.t==='hood'&&match(s)),O=stops.filter(s=>s.t==='home'&&match(s));let out='';
+  if(filter!=='home'&&H.length)out+=`<h3 class="grp">Neighborhoods<small>${H.length}</small></h3><div class="cards">${H.map(s=>card(s)).join('')}</div>`;
+  if(filter!=='hood'&&O.length)out+=`<h3 class="grp">Single homes<small>${O.length}</small></h3><div class="cards">${O.map(s=>card(s)).join('')}</div>`;
+  grid.innerHTML=out||'<p class="empty">No stops match that search.</p>';return}
+ const kids={},solo={};
+ stops.forEach(s=>{const p=PARENT[s.id];if(p&&byId[p]){(kids[p]=kids[p]||[]).push(s)}else if(s.t==='home'){const a=areaOf(s);(solo[a]=solo[a]||[]).push(s)}});
+ grid.innerHTML=AREAS.map(([name,ids])=>{const H=ids.map(id=>byId[id]).filter(Boolean),S=solo[name]||[];
+  const n=H.length+H.reduce((t,h)=>t+(kids[h.id]||[]).length,0)+S.length;
+  return `<div class="area-sec"><h3 class="grp">${esc(name)}<small>${n} stop${n>1?'s':''}</small></h3><div class="cards">${H.map(h=>card(h,kids[h.id],1)).join('')}</div>${S.length?`<div class="solo"><h4>Single homes in ${esc(name.replace(/^Durham$/,'and around Durham'))}</h4><ul class="subs">${S.map(subRow).join('')}</ul></div>`:''}</div>`}).join('');
 }
 function toggle(id){st.tour=st.tour.includes(id)?st.tour.filter(x=>x!==id):[...st.tour,id];if(st.from===id&&!st.tour.includes(id))st.from='here';save();render()}
 grid.addEventListener('click',e=>{const m=e.target.closest('.more');if(m){const c=m.closest('[data-id]'),id=c.dataset.id,o=!openD.has(id);o?openD.add(id):openD.delete(id);c.classList.toggle('open',o);m.setAttribute('aria-expanded',o);m.textContent=o?'Show less':'Read more';return}
  const b=e.target.closest('.addbtn');if(b){toggle(b.closest('[data-id]').dataset.id);return}
  const j=e.target.closest('.jump');if(j)jumpTo(j.dataset.go)});
-function jumpTo(id){let c=grid.querySelector(`.card[data-id="${id}"]`);
- if(!c){qEl.value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));drawList();c=grid.querySelector(`.card[data-id="${id}"]`)}
+function jumpTo(id){let c=grid.querySelector(`[data-id="${id}"]`);
+ if(!c){qEl.value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));drawList();c=grid.querySelector(`[data-id="${id}"]`)}
  if(!c)return;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.querySelector('.addbtn').focus({preventScroll:true}),400)}
 qEl.addEventListener('input',drawList);
