@@ -221,6 +221,7 @@ section,.card{scroll-margin-top:64px}
 .addarea{flex:none;min-height:42px;padding:0 16px;border-radius:10px;border:2px solid var(--red);background:#fff;color:var(--red);font:800 14px "Nunito Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .addarea.on{background:var(--green);border-color:var(--green);color:#fff}
 .addarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.osub{margin:26px 0 12px;font:700 20px Fraunces,Georgia,serif;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -513,7 +514,7 @@ function drawList(){
  grid.innerHTML=AREAS.map(([name,ids])=>{const H=ids.map(id=>byId[id]).filter(Boolean),S=solo[name]||[];
   const n=H.length+H.reduce((t,h)=>t+(kids[h.id]||[]).length,0)+S.length;
   const all=[...H.flatMap(h=>[h,...(kids[h.id]||[])]),...S].map(x=>x.id),full=all.every(id=>st.tour.includes(id));
-  return `<div class="area-sec"><div class="ahead"><h3 class="grp">${esc(name)}<small>${n} stop${n>1?'s':''}</small></h3><button type="button" class="addarea${full?' on':''}" data-ids="${all.join(' ')}" aria-pressed="${full}">${full?'✓ All added':'+ Add all'}</button></div><div class="cards">${H.map(h=>card(h,kids[h.id],1)).join('')}</div>${S.length?`<div class="solo"><h4>Other homes in ${esc(name.replace(/^Durham$/,'and around Durham'))}</h4><ul class="subs">${S.map(subRow).join('')}</ul></div>`:''}</div>`}).join('');
+  return `<div class="area-sec"><div class="ahead"><h3 class="grp">${esc(name)}<small>${n} stop${n>1?'s':''}</small></h3><button type="button" class="addarea${full?' on':''}" data-ids="${all.join(' ')}" aria-pressed="${full}">${full?'✓ All added':'+ Add all'}</button></div><div class="cards">${H.map(h=>card(h,kids[h.id],1)).join('')}</div>${S.length?`<h4 class="osub">Other homes in ${esc(name.replace(/^Durham$/,'and around Durham'))}</h4><div class="cards">${S.map(h=>card(h,null,1)).join('')}</div>`:''}</div>`}).join('');
 }
 function toggle(id){const grp=[id,...(KIDS[id]||[])].filter(x=>byId[x]);st.tour=st.tour.includes(id)?st.tour.filter(x=>!grp.includes(x)):[...new Set([...st.tour,...grp])];if(st.from!=='here'&&!st.tour.includes(st.from))st.from='here';save();render()}
 grid.addEventListener('click',e=>{const aa=e.target.closest('.addarea');if(aa){const ids=aa.dataset.ids.split(' ').filter(x=>byId[x]),full=ids.every(id=>st.tour.includes(id));st.tour=full?st.tour.filter(x=>!ids.includes(x)):[...new Set([...st.tour,...ids])];if(st.from!=='here'&&!st.tour.includes(st.from))st.from='here';save();render();return}
