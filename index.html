@@ -223,6 +223,8 @@ section,.card{scroll-margin-top:64px}
 .addarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .osub{margin:26px 0 12px;font:700 20px Fraunces,Georgia,serif;color:var(--ink)}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1P5J1NFDTQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-1P5J1NFDTQ',{page_type:'lights'});</script>
 </head>
 <body>
 
@@ -371,6 +373,7 @@ section,.card{scroll-margin-top:64px}
 </div>
 <div class="wrap legal">
   <p class="lic">C2 Financial Corporation is licensed by the California Department of Real Estate, Broker #01821025 · NMLS #135622. <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/135622" target="_blank" rel="noopener">NMLS Consumer Access</a></p>
+  <p class="lic">This page uses Google Analytics cookies to count visits and see which stops and buttons people use. No personal information is collected.</p>
   <p class="eh"><svg class="eho" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 2 15h4v22h28V15h4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="17" width="16" height="4" fill="currentColor"/><rect x="12" y="25" width="16" height="4" fill="currentColor"/></svg>Equal Housing Opportunity</p>
 </div></footer>
 
@@ -679,6 +682,44 @@ document.getElementById('chevBtn').addEventListener('click',()=>setSheet(!sheet.
 document.getElementById('dirBtn').addEventListener('click',()=>{setSheet(true);requestAnimationFrame(()=>{const body=document.getElementById('sheetBody'),o=document.querySelector('#plan .opts');if(!o)return;const t=o.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-(innerWidth<900?8:4);if(innerWidth<900)body.scrollTo({top:t,behavior:'smooth'});o.classList.remove('hl');void o.offsetWidth;o.classList.add('hl');setTimeout(()=>document.getElementById('to').focus({preventScroll:true}),350)})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))setSheet(false)});
 document.querySelectorAll('a[href="#plan"],[data-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setSheet(true)}));
+// ---------- analytics (Google Analytics 4) ----------
+const T=(ev,p={})=>{try{window.gtag&&gtag('event',ev,Object.assign({page:'lights'},p))}catch(e){}};
+const nm=id=>byId[id]?byId[id].name:id,typ=id=>byId[id]?(PARENT[id]?'in_neighborhood_'+byId[id].t:byId[id].t):'';
+document.addEventListener('click',e=>{const el=e.target.closest('a,button,.pin,summary');if(!el)return;
+ const host=el.closest('[data-id]'),id=host&&host.dataset.id;
+ if(el.matches('.addbtn')){const was=el.getAttribute('aria-pressed')==='true';T(was?'remove_stop':'add_stop',{stop_name:nm(id),stop_type:typ(id),kids_added:was?0:(KIDS[id]||[]).length});return}
+ if(el.matches('.addarea')){const a=el.closest('.area-sec').querySelector('.grp').firstChild.textContent;T(el.classList.contains('on')?'remove_area':'add_area',{area:a,stop_count:el.dataset.ids.split(' ').length});return}
+ if(el.matches('.pin')){T(st.tour.includes(id)?'map_pin_remove':'map_pin_add',{stop_name:nm(id)});return}
+ if(el.matches('.more')){T(el.getAttribute('aria-expanded')==='true'?'read_less':'read_more',{stop_name:nm(id)});return}
+ if(el.matches('.jump')){T('jump_to_neighborhood',{from_stop:nm(id),neighborhood:nm(el.dataset.go)});return}
+ if(el.matches('.rm')){T('remove_stop',{stop_name:nm(el.dataset.id),where:'tour_list'});return}
+ if(el.id==='dirBtn'){T('get_directions_click',{stop_count:order.length});return}
+ if(el.id==='chevBtn'||el.id==='handle'||el.hasAttribute('data-open')){T(sheet.classList.contains('open')?'close_map':'open_map',{stop_count:order.length,via:el.id||'show_map_button'});return}
+ if(el.id==='qHoods'){T('add_all_neighborhoods');return}
+ if(el.id==='qAll'){T('add_every_stop');return}
+ if(el.id==='qNone'){T('clear_tour',{stop_count:order.length});return}
+ if(el.id==='reset'){T('hunt_reset',{found:st.hunt.length});return}
+ if(el.id==='copySongs'){T('copy_playlist');return}
+ if(el.matches('.tabs button')){T('filter_stops',{filter:el.dataset.f});return}
+ if(el.matches('.zoom button')){T('map_zoom',{button:el.textContent.trim()||el.getAttribute('aria-label')||''});return}
+ if(el.tagName==='A'){const h=el.getAttribute('href')||'';
+  const who=/5925276|arroyoloans/.test(h)?'emily':/5188272|approvedbyben/.test(h)?'ben':'';
+  if(h.startsWith('tel:')){T('phone_click',{who,where:el.closest('.topbar')?'header':'footer'});return}
+  if(h.startsWith('sms:')){T('text_click',{who,where:el.classList.contains('btn')?'button':'link'});return}
+  if(h.startsWith('mailto:')){T('email_click',{who,where:el.closest('.topbar')?'header':'footer'});return}
+  const app=/maps\.apple\.com/.test(h)?'apple_maps':/google\.com\/maps/.test(h)?'google_maps':/waze\.com/.test(h)?'waze':'';
+  if(app){if(el.closest('#go')){const legs=[...document.querySelectorAll('#go .leg')];const part=legs.indexOf(el.closest('.leg'))+1;T('open_route',{app,part,parts:legs.length,stop_count:order.length,start:st.from==='here'?'current_location':nm(st.from),finish:st.to})}
+   else{const sid=id||(el.closest('#tour li')&&el.closest('#tour li').querySelector('.rm').dataset.id);T('open_single_stop',{app,stop_name:nm(sid),where:el.closest('#tour')?'tour_list':'card'})}return}
+  if(/^https?:/.test(h))T('outbound_click',{link_url:h,link_text:el.textContent.trim().slice(0,60)})}
+},true);
+document.getElementById('from').addEventListener('change',e=>T('route_start',{start:e.target.value==='here'?'current_location':nm(e.target.value)}));
+document.getElementById('to').addEventListener('change',e=>T('route_finish',{finish:e.target.value}));
+document.getElementById('tour').addEventListener('change',e=>{const c=e.target.closest('[data-seen]');if(c)T(c.checked?'mark_seen':'unmark_seen',{stop_name:nm(c.dataset.seen)})});
+list.addEventListener('change',e=>{const i=+e.target.dataset.i;T(e.target.checked?'hunt_check':'hunt_uncheck',{item:hunt[i],found:st.hunt.length});if(e.target.checked&&st.hunt.length===hunt.length)T('hunt_complete')});
+{let to;qEl.addEventListener('input',()=>{clearTimeout(to);to=setTimeout(()=>{const q=qEl.value.trim();if(q.length>1)T('search',{search_term:q,results:grid.querySelectorAll('[data-id]').length})},1200)})}
+{const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&!seen.has(x.target.id)){seen.add(x.target.id);T('section_view',{section:x.target.id})}}),{threshold:.35});
+ ['stops','hunt'].forEach(i=>{const n=document.getElementById(i);n&&io.observe(n)});const f=document.querySelector('footer');if(f){f.id=f.id||'contact';io.observe(f)}}
+document.addEventListener('copy',()=>T('copy_text'));
 render();drawHunt();
 {const mb=document.getElementById('minibar'),tb=document.querySelector('.topbar');new IntersectionObserver(([e])=>{const on=!e.isIntersecting;mb.classList.toggle('on',on)}).observe(tb)}
 }
